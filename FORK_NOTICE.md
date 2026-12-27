@@ -358,6 +358,21 @@ Chattr-specific changes on top of upstream `3.1.0` (branch `chattr`):
   `src/models/config_models/receipts_widget_config.dart`,
   `src/widgets/chat_bubble_widget.dart`.
 
+- **Stable composer height across rebuilds** — tag `chattr-3.1.0-p32`.
+  `ChatViewInheritedWidget` created its `chatTextFieldHeight`, `showPopUp` and
+  `reactionPopupKey` as fields of the widget itself, so every rebuild of the
+  chat view started them over. The composer height went back to 0, the message
+  list lost its bottom inset for exactly one frame, dropped by the height of
+  the composer and snapped back after the next measurement: a visible flash on
+  any state change of the host (a typing indicator is enough). The State of
+  the chat view owns all three now. In addition a custom text field
+  (`sendMessageBuilder`) is measured whenever its own size changes; before, a
+  field that grew by itself was only measured if something above it happened
+  to rebuild. `src/widgets/chat_view.dart`,
+  `src/widgets/chat_view_inherited_widget.dart`,
+  `src/widgets/send_message_widget.dart`,
+  `test/composer_height_rebuild_test.dart`.
+
 Manual patches are tagged `chattr-3.1.0-pN`; the weekly auto-sync re-tags as
 `chattr-<upstream-version>` after rebasing these patches onto a new upstream
 release. See the `chattr` branch history for the exact diffs.

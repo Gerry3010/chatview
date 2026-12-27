@@ -30,12 +30,15 @@ import 'reaction_popup.dart';
 /// This widget for alternative of excessive amount of passing arguments
 /// over widgets.
 class ChatViewInheritedWidget extends InheritedWidget {
-  ChatViewInheritedWidget({
+  const ChatViewInheritedWidget({
     super.key,
     required super.child,
     required this.featureActiveConfig,
     required this.chatController,
     required this.chatTextFieldViewKey,
+    required this.showPopUp,
+    required this.chatTextFieldHeight,
+    required this.reactionPopupKey,
     this.profileCircleConfiguration,
     this.highlightMessageNotifier,
   });
@@ -48,9 +51,14 @@ class ChatViewInheritedWidget extends InheritedWidget {
   /// it (reuses the replied-message auto-scroll + highlight). The app drives it
   /// when opening a chat from a favorite / global-search hit.
   final ValueNotifier<String?>? highlightMessageNotifier;
-  final ValueNotifier<bool> showPopUp = ValueNotifier(false);
-  final ValueNotifier<double> chatTextFieldHeight = ValueNotifier(0.0);
-  final GlobalKey<ReactionPopupState> reactionPopupKey = GlobalKey();
+
+  /// p32: these three are owned by the chat view's State and only handed
+  /// through here. Created in this widget, they started over on every rebuild
+  /// of the chat view: the composer height went back to 0, so the message list
+  /// lost its bottom inset for one frame and visibly jumped.
+  final ValueNotifier<bool> showPopUp;
+  final ValueNotifier<double> chatTextFieldHeight;
+  final GlobalKey<ReactionPopupState> reactionPopupKey;
 
   static ChatViewInheritedWidget? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ChatViewInheritedWidget>();

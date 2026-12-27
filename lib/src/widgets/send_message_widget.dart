@@ -113,17 +113,30 @@ class SendMessageWidgetState extends State<SendMessageWidget> {
     return Align(
       alignment: Alignment.bottomCenter,
       child: isCustomTextField
-          ? Builder(
-              // Assign the key only when using a custom text field to measure its height,
-              // to preventing overlap with the message list.
-              key: chatViewIW?.chatTextFieldViewKey,
-              builder: (context) {
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => context.calculateAndUpdateTextFieldHeight(),
-                );
-                return widget.sendMessageBuilder?.call(_replyMessage) ??
-                    const SizedBox.shrink();
+          // p32: a custom text field may grow on its own (a second line, a
+          // toolbar) without anything above it rebuilding, so its size is
+          // measured whenever it changes and not only after a rebuild.
+          ? NotificationListener<SizeChangedLayoutNotification>(
+              onNotification: (_) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) context.calculateAndUpdateTextFieldHeight();
+                });
+                return false;
               },
+              child: SizeChangedLayoutNotifier(
+                child: Builder(
+                  // Assign the key only when using a custom text field to measure its height,
+                  // to preventing overlap with the message list.
+                  key: chatViewIW?.chatTextFieldViewKey,
+                  builder: (context) {
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => context.calculateAndUpdateTextFieldHeight(),
+                    );
+                    return widget.sendMessageBuilder?.call(_replyMessage) ??
+                        const SizedBox.shrink();
+                  },
+                ),
+              ),
             )
           : SizedBox(
               width: MediaQuery.of(context).size.width,

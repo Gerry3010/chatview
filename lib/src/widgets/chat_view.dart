@@ -205,6 +205,11 @@ class _ChatViewState extends State<ChatView>
 
   late GlobalKey chatTextFieldViewKey;
 
+  /// p32: held here so a rebuild keeps them, see [ChatViewInheritedWidget].
+  final _showPopUp = ValueNotifier<bool>(false);
+  final _chatTextFieldHeight = ValueNotifier<double>(0);
+  final _reactionPopupKey = GlobalKey<ReactionPopupState>();
+
   @override
   void initState() {
     super.initState();
@@ -225,6 +230,9 @@ class _ChatViewState extends State<ChatView>
       featureActiveConfig: featureActiveConfig,
       profileCircleConfiguration: widget.profileCircleConfig,
       chatTextFieldViewKey: chatTextFieldViewKey,
+      showPopUp: _showPopUp,
+      chatTextFieldHeight: _chatTextFieldHeight,
+      reactionPopupKey: _reactionPopupKey,
       highlightMessageNotifier: widget.highlightMessageNotifier,
       child: SuggestionsConfigIW(
         suggestionsConfig: widget.replySuggestionsConfig,
@@ -394,7 +402,8 @@ class _ChatViewState extends State<ChatView>
 
   @override
   void dispose() {
-    chatViewIW?.showPopUp.dispose();
+    _showPopUp.dispose();
+    _chatTextFieldHeight.dispose();
     super.dispose();
   }
 }
